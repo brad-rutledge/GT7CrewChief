@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gt7crewchief"
+version = "0.1.0"
+description = "A voice race engineer for Gran Turismo 7, driven by live PS5 telemetry"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+voice = ["pyttsx3>=2.90"]
+fast = ["pycryptodome>=3.15"]
+dev = ["pytest>=7", "pycryptodome>=3.15"]
+
+[project.scripts]
+gt7crewchief = "gt7crewchief.cli:main"
+
+[tool.setuptools]
+packages = ["gt7crewchief"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
