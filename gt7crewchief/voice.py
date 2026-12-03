@@ -15,6 +15,7 @@ import sys
 import threading
 import time
 
+from . import console
 from .engineer import Message, Priority
 
 
@@ -115,11 +116,11 @@ class Radio:
                 continue
             if self.echo:
                 tag = {Priority.URGENT: "!!", Priority.NORMAL: ">>", Priority.INFO: " >"}[msg.priority]
-                print(f"\n[radio {tag}] {msg.text}", file=sys.stderr, flush=True)
+                console.log(f"[radio {tag}] {msg.text}")
             try:
                 self.backend.say(msg.text)
             except Exception as exc:  # never let audio problems kill the app
-                print(f"[radio] speech failed ({exc}); falling back to console", file=sys.stderr)
+                console.log(f"[radio] speech failed ({exc}); falling back to console")
                 self.backend = _Backend()
 
     def close(self, drain: bool = True, timeout: float = 30.0) -> None:

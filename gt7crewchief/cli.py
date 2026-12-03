@@ -6,21 +6,24 @@ import argparse
 import sys
 import time
 
-from . import __version__
+from . import __version__, console
 from .engineer import CrewChief, EngineerConfig, format_laptime
 from .packet import Telemetry
 
 
 def _dash_line(t: Telemetry, chief: CrewChief) -> str:
     laps = chief.laps_of_fuel(t.fuel_level)
-    fuel_laps = f"{laps:4.1f}L" if laps is not None else "  -- "
-    lap = f"{t.current_lap}/{t.total_laps}" if t.total_laps > 0 else f"{t.current_lap}"
+    fuel_laps = f"{laps:4.1f} laps" if laps is not None else "-- laps"
+    if t.total_laps > 0:
+        lap = "FIN" if t.current_lap > t.total_laps else f"{t.current_lap}/{t.total_laps}"
+    else:
+        lap = f"{t.current_lap}"
     gear = "N" if t.gear == 0 else ("R" if t.gear == 15 else str(t.gear))
     temps = "/".join(f"{x:.0f}" for x in t.tyre_temps)
     state = "PAUSED" if t.paused else ("LOADING" if t.loading else "")
-    return (f"\rLap {lap:>5} | {t.speed_kph:5.0f} km/h | G{gear} | {t.engine_rpm:5.0f} rpm | "
+    return (f"Lap {lap:>5} | {t.speed_kph:5.0f} km/h | G{gear} | {t.engine_rpm:5.0f} rpm | "
             f"fuel {t.fuel_level:5.1f}/{t.fuel_capacity:.0f} ({fuel_laps}) | tyres {temps} | "
-            f"last {format_laptime(t.last_lap_ms)} best {format_laptime(t.best_lap_ms)} {state:7}")
+            f"last {format_laptime(t.last_lap_ms)} best {format_laptime(t.best_lap_ms)} {state}").rstrip()
 
 
 def _drive(source, chief: CrewChief, radio, dashboard: bool) -> None:
@@ -30,8 +33,7 @@ def _drive(source, chief: CrewChief, radio, dashboard: bool) -> None:
         if t is None:
             if waiting_since is None:
                 waiting_since = time.monotonic()
-                print("\nNo telemetry yet. Is GT7 running and on track? Is the PS5 IP right?",
-                      file=sys.stderr)
+                console.log("No telemetry yet. Is GT7 running and on track? Is the PS5 IP right?")
             continue
         waiting_since = None
         for msg in chief.update(t):
@@ -39,8 +41,7 @@ def _drive(source, chief: CrewChief, radio, dashboard: bool) -> None:
         now = time.monotonic()
         if dashboard and now - last_dash > 0.2:
             last_dash = now
-            sys.stdout.write(_dash_line(t, chief))
-            sys.stdout.flush()
+            console.set_status(_dash_line(t, chief))
 
 
 def _config(args) -> EngineerConfig:
@@ -123,11 +124,12 @@ def main(argv: list[str] | None = None) -> int:
                 if recorder:
                     recorder.close()
     except KeyboardInterrupt:
-        print("\nSigning off.", file=sys.stderr)
+        console.finish()
+        print("Signing off.", file=sys.stderr)
         radio.close(drain=False)
         return 0
-    print(file=sys.stderr)
     radio.close()
+    console.finish()
     return 0
 
 

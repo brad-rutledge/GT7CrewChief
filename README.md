@@ -3,17 +3,7 @@
 A voice race engineer for **Gran Turismo 7**. It reads live telemetry from your PS5
 over your home network and talks to you while you drive, like a real crew chief.
 
-```
-[radio !!] Radio check. I'm receiving telemetry.
-[radio >>] We start P4 of 12. Let's have a clean start.
-[radio >>] Lap 1, 1 32.4. Fuel for 2.6 laps. We're 0.4 laps short, we'll need to stop.
-[radio !!] Fuel is getting low. Plan to box at the end of next lap.
-[radio >>] New personal best! 1 31.9, 0.5 quicker. Fuel for 1.6 laps.
-[radio >>] Both rears and the front right are overheating.
-[radio >>] Fuel's in. 40 litres in the tank. That's good for about 4 laps.
-[radio >>] Final lap. Bring it home.
-[radio >>] Chequered flag! Great job out there.
-```
+![GT7 Crew Chief running in a terminal](docs/screenshot.png)
 
 ## What it tells you
 
