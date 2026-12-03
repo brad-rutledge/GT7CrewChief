@@ -75,8 +75,18 @@ def simulate_race(total_laps: int = 5, lap_time_s: float = 30.0, tank_l: float =
         yield frame(total_laps + 1, 20.0, gear=2)
 
 
+def panorama_session(total_laps: int = 5, seed: int | None = 1, **_ignored) -> Iterator[bytes]:
+    """Plaintext packets for a realistic GT3 car lapping the test Mount Panorama."""
+    from . import panorama
+    from .demo import DRIVERS, SETUPS
+    from .lapsim import Car, LapSimulator
+    sim = LapSimulator(panorama.build(), Car(), SETUPS[0][2], DRIVERS[1], seed=seed or 1)
+    for t in sim.telemetry(total_laps, fuel_start=100.0):
+        yield build_plaintext(**{**t.__dict__, "format": b"B"})
+
+
 def serve(host: str = "0.0.0.0", heartbeat_port: int = 33739, telemetry_port: int = 33740,
-          speed: float = 1.0, loop: bool = True, **race_kwargs) -> None:
+          speed: float = 1.0, loop: bool = True, track: str = "oval", **race_kwargs) -> None:
     """Wait for a heartbeat, then stream encrypted packets to whoever sent it."""
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -89,7 +99,8 @@ def serve(host: str = "0.0.0.0", heartbeat_port: int = 33739, telemetry_port: in
     interval = 1.0 / (RATE_HZ * speed)
     while True:
         next_t = time.monotonic()
-        for plain in simulate_race(**race_kwargs):
+        source = panorama_session(**race_kwargs) if track == "panorama" else simulate_race(**race_kwargs)
+        for plain in source:
             iv = random.getrandbits(32)
             sock.sendto(encrypt(plain, iv), target)
             try:
